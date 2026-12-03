@@ -5,7 +5,10 @@ on:
 jobs:
   gen-cache:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       
@@ -16,29 +19,31 @@ jobs:
           java-version: 17
           cache: gradle
           
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.5
-          cache-read-only: false
+      - name: Validate Gradle Wrapper
+        run: |
+          ls -la ExclusionProtocol_1.0.2_BUILD_KIT/source/exclusioneconomy-1.0.4/gradlew
+          ls -la ExclusionProtocol_1.0.2_BUILD_KIT/source/staminasurge-1.0.3/gradlew
           
       - name: Build Exclusion Economy
-        working-directory: ExclusionProtocol_1.0.2_BUILD_KIT/source/exclusioneconomy-1.0.4
+        working-directory: ./ExclusionProtocol_1.0.2_BUILD_KIT/source/exclusioneconomy-1.0.4
         run: |
+          chmod +x ./gradlew
           ./gradlew build --no-daemon -x test --stacktrace
         env:
           GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false"
-        timeout-minutes: 20
+        timeout-minutes: 25
           
       - name: Build Stamina Surge
-        working-directory: ExclusionProtocol_1.0.2_BUILD_KIT/source/staminasurge-1.0.3
+        working-directory: ./ExclusionProtocol_1.0.2_BUILD_KIT/source/staminasurge-1.0.3
         run: |
+          chmod +x ./gradlew
           ./gradlew build --no-daemon -x test --stacktrace
         env:
           GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false"
-        timeout-minutes: 20
+        timeout-minutes: 25
           
-      - name: Package cache
+      - name: Package Gradle Cache
+        if: always()
         run: |
           tar -czf gradle-cache.tar.gz -C ~/.gradle/caches .
           
