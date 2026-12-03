@@ -1,0 +1,116 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Exclusion Protocol 统一工程入口
+# 用法：./ep <command> [args...]
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+GRADLE="${ROOT}/gradlew"
+export GRADLE_USER_HOME="${ROOT}/.gradle"
+export JAVA_HOME="${JAVA_HOME:-/data/data/com.termux/files/usr/lib/jvm/java-17-openjdk}"
+
+usage() {
+    cat <<USAGE
+Exclusion Protocol 工程工具箱
+
+用法: ./ep <command> [args...]
+
+命令:
+  setup              初始化环境（生成 wrapper、下载依赖）
+  build              构建所有自研模组
+  build:ee           构建 Exclusion Economy
+  build:ss           构建 Stamina Surge
+  run:ee             启动 EE 客户端 (runClient)
+  run:ss             启动 SS 客户端 (runClient)
+  genruns            生成 IDE 运行配置
+  pack               打包整合包 -> .mrpack
+  decompile <jar>    反编译指定 jar 到 decomp-out/
+  verify             依赖完整性校验
+  clean              清理所有 build/ 目录
+  help               显示帮助
+
+示例:
+  ./ep setup
+  ./ep build
+  ./ep run:ee
+  ./ep pack
+  ./ep decompile ~/target.jar
+USAGE
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  setup)
+    echo "🔧 初始化 Gradle Wrapper..."
+    cd "$ROOT"
+    gradle wrapper --gradle-version 9.9.3
+    chmod +x gradlew
+    echo "✅ Wrapper 就绪: $GRADLE"
+    ;;
+
+  build)
+    echo "🏗️ 构建所有模组..."
+    cd "$ROOT/source/exclusioneconomy-1.0.4" && "$GRADLE" build --no-daemon -x test
+    cd "$ROOT/source/staminasurge-1.0.3" && "$GRADLE" build --no-daemon -x test
+    echo "✅ 产出: build/libs/*.jar"
+    ;;
+
+  build:ee)
+    cd "$ROOT/source/exclusioneconomy-1.0.4" && "$GRADLE" build --no-daemon -x test
+    ;;
+
+  build:ss)
+    cd "$ROOT/source/staminasurge-1.0.3" && "$GRADLE" build --no-daemon -x test
+    ;;
+
+  run:ee)
+    cd "$ROOT/source/exclusioneconomy-1.0.4" && "$GRADLE" runClient --no-daemon
+    ;;
+
+  run:ss)
+    cd "$ROOT/source/staminasurge-1.0.3" && "$GRADLE" runClient --no-daemon
+    ;;
+
+  genruns)
+    echo "🔧 生成 IDE 运行配置..."
+    cd "$ROOT/source/exclusioneconomy-1.0.4" && "$GRADLE" genIntellijRuns --no-daemon
+    cd "$ROOT/source/staminasurge-1.0.3" && "$GRADLE" genIntellijRuns --no-daemon
+    echo "✅ 完成，导入 IntelliJ 即可调试"
+    ;;
+
+  pack)
+    echo "📦 打包整合包..."
+    bash "$ROOT/termux_build.sh"
+    ;;
+
+  decompile)
+    target="${1:-}"
+    if [[ -z "$target" ]]; then
+        echo "❌ 用法: ./ep decompile <jar-path>"
+        exit 1
+    fi
+    out="$ROOT/decomp-out/$(basename "$target" .jar)"
+    mkdir -p "$out"
+    echo "🔍 反编译 $target -> $out"
+    # 这里用 CFR + 官方映射，需根据实际环境调整
+    # java -jar cfr.jar "$target" --outputdir "$out" --mapping official --mappingVersion 1.20.1
+    echo "⚠️ 请手动运行 CFR 或配置 decompileMC 任务"
+    ;;
+
+  verify)
+    cd "$ROOT"
+    "$GRADLE" dependencyVerification --no-daemon
+    ;;
+
+  clean)
+    cd "$ROOT"
+    find . -name 'build' -type d -exec rm -rf {} + 2>/dev/null || true
+    echo "✅ 已清理所有 build/ 目录"
+    ;;
+
+  help|*)
+    usage
+    ;;
+esac

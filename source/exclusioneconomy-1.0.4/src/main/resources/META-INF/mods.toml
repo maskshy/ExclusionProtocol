@@ -1,0 +1,29 @@
+# Exclusion Economy mods.toml —— 独立身份，零前置
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="exclusioneconomy"
+version="1.0.4"
+displayName="Exclusion Economy"
+authors="maskday, Mask"
+description='''
+Dual-currency economy for the Exclusion Protocol world.
+Virtual balance (sell/buy, death-proof) + tangible bills (one-way 1:1 deposit).
+WASP terminal + black market terminal.
+'''
+
+[[dependencies.exclusioneconomy]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.exclusioneconomy]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"

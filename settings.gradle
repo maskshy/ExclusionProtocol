@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url 'https://maven.minecraftforge.net' }
+        maven { url 'https://maven.softwarebernie.net/' }  // GeckoLib
+    }
+    plugins {
+        id 'net.minecraftforge.gradle' version '6.0.+'
+        id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+    }
+}
+
+// 根工程名
+rootProject.name = 'exclusion-protocol'
+
+// 包含自研模组（Composite Build：源码级依赖，无需发布到 Maven 本地）
+// Gradle 会自动根据坐标替换依赖
+includeBuild('source/exclusioneconomy-1.0.4')
+includeBuild('source/staminasurge-1.0.3')

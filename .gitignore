@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+*.gradle.kts.d/
+.gradle/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# 运行目录
+run/
+run-data/
+
+# 日志/缓存
+*.log
+*.tmp
+*.bak
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 发布产出（由 CI 生成）
+*.mrpack
+*.jar
+!src/main/resources/**/*.jar
+
+# 依赖验证（生成后提交）
+# dependency-verification-metadata.xml  # 取消注释以提交

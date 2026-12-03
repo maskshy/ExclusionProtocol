@@ -1,0 +1,85 @@
+plugins {
+    id 'net.minecraftforge.gradle'
+}
+
+group = 'com.exclusioneconomy'
+version = '1.0.4'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+    withSourcesJar()
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://maven.minecraftforge.net' }
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                exclusioneconomy {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                exclusioneconomy {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:1.20.1-47.4.28"
+    implementation fg.deobf('net.minecraftforge:forge:1.20.1-47.4.28')
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+            'Manifest-Version': '1.0',
+            'Mod-Name': 'Exclusion Economy',
+            'Mod-ID': 'exclusioneconomy',
+            'Mod-Version': '1.0.4',
+            'Mod-Class': 'com.exclusioneconomy.ExclusionEconomy',
+            'Mod-Display-Version': '1.0.4',
+            'Mod-MC-Version': '1.20.1',
+            'Mod-Forge-Version': '47.4.28'
+        )
+    }
+    from(sourceSets.main.resources) {
+        exclude 'META-INF/**'
+    }
+    from('src/main/resources/META-INF') {
+        into 'META-INF'
+    }
+}
+
+tasks.named('jar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

@@ -1,0 +1,96 @@
+name: Build & Publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write  # for Maven/Modrinth publish
+
+jobs:
+  validate:
+    name: Validate (Gradle 9 / JDK 17)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Configure Gradle
+        run: |
+          echo "org.gradle.daemon=false" >> gradle.properties
+          echo "org.gradle.parallel=true" >> gradle.properties
+      - name: Validate Wrapper
+        run: ./gradlew wrapper --gradle-version 9.9.3
+      - name: Check Configuration
+        run: ./gradlew tasks --all --no-daemon -q
+      - name: Verify Dependencies
+        run: ./gradlew dependencyVerification --no-daemon
+
+  build-mods:
+    name: Build Mods
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Build Exclusion Economy
+        run: cd source/exclusioneconomy-1.0.4 && ../gradlew build --no-daemon -x test
+      - name: Build Stamina Surge
+        run: cd source/staminasurge-1.0.3 && ../gradlew build --no-daemon -x test
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-jars
+          path: |
+            source/exclusioneconomy-1.0.4/build/libs/*.jar
+            source/staminasurge-1.0.3/build/libs/*.jar
+          retention-days: 30
+
+  build-mrpack:
+    name: Build MRPACK
+    needs: build-mods
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mod-jars
+          path: mrpack/overrides/mods
+      - name: Sync Hashes & Pack
+        run: |
+          python3 scripts/sync_modrinth_index.py
+          cd mrpack && zip -r ../ExclusionProtocol-${{ github.ref_name }}.mrpack .
+      - name: Upload MRPACK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrpack
+          path: ExclusionProtocol-*.mrpack
+
+  publish-modrinth:
+    name: Publish to Modrinth
+    needs: build-mrpack
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mrpack
+      - name: Publish to Modrinth
+        uses: modrinth/modrinth-action@v1
+        with:
+          token: ${{ secrets.MODRINTH_TOKEN }}
+          files: ExclusionProtocol-*.mrpack
+          version_id: ${{ github.ref_name }}
+          changelog: "See releases page"

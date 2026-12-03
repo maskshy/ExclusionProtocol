@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/maskday/exclusionprotocol/issues"
+
+[[mods]]
+modId="staminasurge"
+version="1.0.3"
+displayName="Stamina Surge"
+authors="maskday, Mask"
+description='''Stamina system: independent server-authoritative fatigue pool (sprint drain / exhaustion lock / wheeze), HUD carried by its own custom stamina bar (ParCool native bar retired via config patch; dual bar overlap fix). Tactical Medkit: 12HP in 3s pure HP endpoint. Dual injectors: green instantly refills stamina (+ParCool parkour pool in 3s); red grants a configurable enhancement buff. Hunger-restore constitution enforced (natural food regen force-off). Fully standalone; ParCool is a soft dependency.'''
+
+[[dependencies.staminasurge]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.staminasurge]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+# ParCool 软依赖：真 optional（反射运行期探测，缺席=针剂无效果提示，绝不炸包）
+[[dependencies.staminasurge]]
+    modId="parcool"
+    mandatory=false
+    versionRange="[4.0.0,)"
+    ordering="AFTER"
+    side="BOTH"

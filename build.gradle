@@ -1,0 +1,47 @@
+// 根工程：仅配公共插件、仓库、工具链、发布；不直接 apply forge 插件
+plugins {
+    id 'base'
+    id 'maven-publish'
+    id 'signing'
+}
+
+allprojects {
+    group = 'com.exclusionprotocol'
+    version = '1.0.3'
+
+    repositories {
+        mavenCentral()
+        maven { url 'https://maven.minecraftforge.net' }
+        maven { url 'https://maven.softwarebernie.net/' }
+        maven { url 'https://jitpack.io' }
+        // 本地 Maven 缓存（用于离线/加速）
+        mavenLocal()
+    }
+
+    // 统一 Java 17 工具链（Forge 1.20.1 要求）
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-Xlint:unchecked' << '-Xlint:deprecation'
+    }
+}
+
+subprojects {
+    // 子工程统一应用 ForgeGradle（由各模组 build.gradle 决定是否 apply）
+    afterEvaluate { project ->
+        if (project.plugins.hasPlugin('net.minecraftforge.gradle')) {
+            project.tasks.withType(JavaCompile).configureEach {
+                // 统一编码
+                options.encoding = 'UTF-8'
+            }
+        }
+    }
+}
+
+// 根工程不生成 JAR
+tasks.named('jar').configure { enabled = false }

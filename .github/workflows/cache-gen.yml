@@ -1,0 +1,29 @@
+name: Generate Gradle Cache
+on:
+  workflow_dispatch:
+
+jobs:
+  gen-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Build Exclusion Economy
+        run: |
+          cd ExclusionProtocol_1.0.2_BUILD_KIT/source/exclusioneconomy-1.0.4
+          ./gradlew build --no-daemon -x test
+      - name: Build Stamina Surge
+        run: |
+          cd ExclusionProtocol_1.0.2_BUILD_KIT/source/staminasurge-1.0.3
+          ./gradlew build --no-daemon -x test
+      - name: Package cache
+        run: |
+          tar -czf gradle-cache.tar.gz -C ~/.gradle/caches .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gradle-cache
+          path: gradle-cache.tar.gz
